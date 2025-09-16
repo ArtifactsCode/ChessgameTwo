@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国象棋对战 - 开始对战</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#C41E3A',
+                        secondary: '#000000',
+                        accent: '#FFD700',
+                        light: '#F5F5DC',
+                        highlight: '#1E90FF',
+                    },
+                    fontFamily: {
+                        sans: ['Arial', 'sans-serif'],
+                        serif: ['"Times New Roman"', 'serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .board-bg {
+                background-image: url('https://p26-doubao-search-sign.byteimg.com/labis/7f14e0d6b810d4c61ac13abbeab00ec7~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763105891&x-signature=h3n88AJiOFUt34BJ14bqwIlo4bo%3D');
+                background-size: cover;
+                background-position: center;
+            }
+            .chinese-pattern {
+                background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c41e3a' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            }
+            .piece-hover:hover {
+                transform: scale(1.1);
+                box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+                z-index: 20;
+            }
+            .highlight-move {
+                animation: pulse 1.5s infinite;
+            }
+            @keyframes pulse {
+                0% {
+                    opacity: 0.6;
+                    transform: scale(0.8);
+                }
+                50% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                100% {
+                    opacity: 0.6;
+                    transform: scale(0.8);
+                }
+            }
+        }
+    </style>
+</head>
+<body class="bg-light chinese-pattern min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-primary text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <img src="https://p11-doubao-search-sign.byteimg.com/labis/3da612b3291650016ec5c02cdcc025f5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763105891&x-signature=pE2Lp%2BS74UGRc16HlAhFJnPXmLE%3D" alt="象棋图标" class="h-10 w-10 rounded-full">
+                <span class="text-xl font-bold">中国象棋对战交互式教程</span>
+            </div>
+            <div class="hidden md:flex space-x-6">
+                <a href="index.html" class="hover:text-accent transition-colors duration-300" id="nav-home">首页</a>
+                <a href="index.html#tutorial-section" class="hover:text-accent transition-colors duration-300" id="nav-tutorial">开始学习</a>
+                <a href="play.html" class="hover:text-accent transition-colors duration-300 font-medium" id="nav-play">开始对战</a>
+                <a href="index.html#achievements-section" class="hover:text-accent transition-colors duration-300" id="nav-achievements">成就</a>
+                <a href="index.html#stories-section" class="hover:text-accent transition-colors duration-300" id="nav-stories">象棋故事</a>
+            </div>
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-white focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-primary pb-4">
+            <div class="container mx-auto px-4 flex flex-col space-y-3">
+                <a href="index.html" class="block hover:text-accent transition-colors duration-300 py-2 border-b border-red-700" id="mobile-nav-home">首页</a>
+                <a href="index.html#tutorial-section" class="block hover:text-accent transition-colors duration-300 py-2 border-b border-red-700" id="mobile-nav-tutorial">开始学习</a>
+                <a href="play.html" class="block hover:text-accent transition-colors duration-300 py-2 border-b border-red-700" id="mobile-nav-play">开始对战</a>
+                <a href="index.html#achievements-section" class="block hover:text-accent transition-colors duration-300 py-2 border-b border-red-700" id="mobile-nav-achievements">成就</a>
+                <a href="index.html#stories-section" class="block hover:text-accent transition-colors duration-300 py-2" id="mobile-nav-stories">象棋故事</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 对战模式选择页面 -->
+        <section id="mode-selection-section" class="block">
+            <h1 class="text-3xl font-bold text-primary mb-8 text-center">选择对战模式</h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <!-- 本地双人对战 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden transition-transform duration-300 hover:scale-105">
+                    <div class="h-48 bg-primary flex items-center justify-center">
+                        <i class="fa fa-users text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h2 class="text-xl font-bold mb-4">本地双人对战</h2>
+                        <p class="text-gray-700 mb-6">
+                            两人共用一台设备，轮流操作。红方先行，黑方后行。点击棋子并选择目标位置进行移动。
+                        </p>
+                        <button id="two-player-mode-btn" class="w-full bg-primary hover:bg-red-700 text-white py-3 px-6 rounded-lg transition-colors duration-300 flex items-center justify-center">
+                            <i class="fa fa-play-circle mr-2"></i> 开始游戏
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- AI对战 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden transition-transform duration-300 hover:scale-105">
+                    <div class="h-48 bg-highlight flex items-center justify-center">
+                        <i class="fa fa-robot text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h2 class="text-xl font-bold mb-4">AI对战</h2>
+                        <p class="text-gray-700 mb-4">
+                            与计算机AI对战，选择不同难度级别挑战自己的棋艺。
+                        </p>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">选择难度级别</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button class="difficulty-btn bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 rounded-lg transition-colors duration-300 active" data-difficulty="easy">
+                                    初级
+                                </button>
+                                <button class="difficulty-btn bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 rounded-lg transition-colors duration-300" data-difficulty="medium">
+                                    中级
+                                </button>
+                                <button class="difficulty-btn bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 rounded-lg transition-colors duration-300" data-difficulty="hard">
+                                    高级
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">选择执棋方</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button class="side-btn bg-red-600 text-white py-2 rounded-lg transition-colors duration-300 active" data-side="red">
+                                    红方先行
+                                </button>
+                                <button class="side-btn bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 rounded-lg transition-colors duration-300" data-side="black">
+                                    黑方后行
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button id="ai-mode-btn" class="w-full bg-highlight hover:bg-blue-600 text-white py-3 px-6 rounded-lg transition-colors duration-300 flex items-center justify-center">
+                            <i class="fa fa-play-circle mr-2"></i> 开始游戏
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 历史记录 -->
+            <div class="mt-12 max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold text-center text-primary mb-6">历史对战记录</h2>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="py-2 px-4 border-b text-left">日期</th>
+                                    <th class="py-2 px-4 border-b text-left">模式</th>
+                                    <th class="py-2 px-4 border-b text-left">难度</th>
+                                    <th class="py-2 px-4 border-b text-left">结果</th>
+                                    <th class="py-2 px-4 border-b text-left">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="game-history-body">
+                                <!-- 历史记录将通过JavaScript动态生成 -->
+                                <tr>
+                                    <td colspan="5" class="py-4 px-4 text-center text-gray-500">暂无对战记录</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 对战页面 -->
+        <section id="game-section" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <button id="back-to-mode-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg transition-colors duration-300 flex items-center">
+                    <i class="fa fa-arrow-left mr-2"></i> 返回选择
+                </button>
+                
+                <div class="text-center">
+                    <h1 class="text-2xl font-bold text-primary" id="game-title">中国象棋对战</h1>
+                    <p class="text-gray-600" id="game-subtitle">本地双人对战</p>
+                </div>
+                
+                <div class="w-24"></div> <!-- 占位，保持标题居中 -->
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- 左侧：棋盘区域 -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-lg p-4">
+                        <div class="aspect-square board-bg rounded-lg relative" id="chess-board">
+                            <!-- 棋盘将通过JavaScript动态生成 -->
+                        </div>
+                        
+                        <div class="mt-4 flex justify-between">
+                            <div class="flex space-x-2">
+                                <button id="restart-btn" class="bg-primary hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors duration-300">
+                                    <i class="fa fa-refresh mr-1"></i> 重新开始
+                                </button>
+                                <button id="undo-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg transition-colors duration-300">
+                                    <i class="fa fa-undo mr-1"></i> 悔棋
+                                </button>
+                            </div>
+                            
+                            <button id="resign-btn" class="bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-flag mr-1"></i> 认输
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧：信息和控制区域 -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <!-- 当前玩家信息 -->
+                        <div class="mb-6">
+                            <h3 class="font-bold text-lg mb-3">当前回合</h3>
+                            <div class="flex items-center">
+                                <div id="current-player-indicator" class="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center text-white text-xl font-bold mr-4">
+                                    红
+                                </div>
+                                <div>
+                                    <p class="font-bold" id="current-player-text">红方走棋</p>
+                                    <p class="text-sm text-gray-500" id="player-turn-text">请点击棋子并选择目标位置</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 游戏状态 -->
+                        <div class="mb-6">
+                            <h3 class="font-bold text-lg mb-3">游戏状态</h3>
+                            <div class="bg-gray-100 rounded-lg p-4">
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-gray-600">游戏时间:</span>
+                                    <span id="game-time" class="font-medium">00:00</span>
+                                </div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-gray-600">已走步数:</span>
+                                    <span id="move-count" class="font-medium">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">游戏状态:</span>
+                                    <span id="game-status" class="font-medium text-green-600">进行中</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 对战记录 -->
+                        <div>
+                            <h3 class="font-bold text-lg mb-3">对战记录</h3>
+                            <div class="bg-gray-100 rounded-lg p-4 max-h-64 overflow-y-auto" id="move-history">
+                                <p class="text-gray-500 text-center">暂无走法记录</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 游戏结束模态框 -->
+        <div id="game-over-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
+                <div class="text-center mb-6">
+                    <div id="game-result-icon" class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-trophy text-green-500 text-4xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold" id="game-result-title">游戏结束</h3>
+                    <p class="text-gray-600 mt-2" id="game-result-message">红方胜利！</p>
+                </div>
+                
+                <div class="space-y-3">
+                    <button id="play-again-btn" class="w-full bg-primary hover:bg-red-700 text-white py-3 px-6 rounded-lg transition-colors duration-300">
+                        再来一局
+                    </button>
+                    <button id="save-record-btn" class="w-full bg-highlight hover:bg-blue-600 text-white py-3 px-6 rounded-lg transition-colors duration-300">
+                        保存记录
+                    </button>
+                    <button id="back-to-menu-btn" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 px-6 rounded-lg transition-colors duration-300">
+                        返回主菜单
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-primary text-white py-8 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/3da612b3291650016ec5c02cdcc025f5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763105891&x-signature=pE2Lp%2BS74UGRc16HlAhFJnPXmLE%3D" alt="象棋图标" class="h-8 w-8 rounded-full">
+                        <span class="text-lg font-bold">中国象棋对战交互式教程</span>
+                    </div>
+                    <p class="text-sm mt-2 text-red-100">
+                        让学习象棋变得有趣而简单
+                    </p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="hover:text-accent transition-colors duration-300">
+                        <i class="fa fa-facebook-square text-2xl"></i>
+                    </a>
+                    <a href="#" class="hover:text-accent transition-colors duration-300">
+                        <i class="fa fa-twitter-square text-2xl"></i>
+                    </a>
+                    <a href="#" class="hover:text-accent transition-colors duration-300">
+                        <i class="fa fa-instagram text-2xl"></i>
+                    </a>
+                    <a href="#" class="hover:text-accent transition-colors duration-300">
+                        <i class="fa fa-youtube-square text-2xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-red-700 mt-6 pt-6 text-center text-sm text-red-100">
+                &copy; 2023 中国象棋对战交互式教程. 保留所有权利.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="assets/js/chess-game.js"></script>
+    <script src="assets/js/audio-manager.js"></script>
+    <script src="assets/js/ai-player.js"></script>
+    <script src="assets/js/game-history.js"></script>
+    <script src="assets/js/play.js"></script>
+</body>
+</html>

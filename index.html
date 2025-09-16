@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国象棋对战交互式教程</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#C41E3A',
+                        secondary: '#000000',
+                        accent: '#FFD700',
+                        light: '#F5F5DC',
+                        highlight: '#1E90FF',
+                    },
+                    fontFamily: {
+                        sans: ['Arial', 'sans-serif'],
+                        serif: ['"Times New Roman"', 'serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .board-bg {
+                background-image: url('https://p26-doubao-search-sign.byteimg.com/labis/7f14e0d6b810d4c61ac13abbeab00ec7~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763105891&x-signature=h3n88AJiOFUt34BJ14bqwIlo4bo%3D');
+                background-size: cover;
+                background-position: center;
+            }
+            .chinese-pattern {
+                background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c41e3a' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            }
+        }
+    </style>
+</head>
+<body class="bg-light chinese-pattern min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-primary text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <img src="https://p11-doubao-search-sign.byteimg.com/labis/3da612b3291650016ec5c02cdcc025f5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763105891&x-signature=pE2Lp%2BS74UGRc16HlAhFJnPXmLE%3D" alt="象棋图标" class="h-10 w-10 rounded-full">
+                <span class="text-xl font-bold">中国象棋对战交互式教程</span>
+            </div>
+            <div class="hidden md:flex space-x-6">
+                <a href="#" class="hover:text-accent transition-colors duration-300 font-medium" id="nav-home">首页</a>
+                <a href="#" class="hover:text-accent transition-colors duration-300" id="nav-tutorial">开始学习</a>
+                <a href="#" class="hover:text-accent transition-colors duration-300" id="nav-play">开始对战</a>
+                <a href="#" class="hover:text-accent transition-colors duration-300" id="nav-achievements">成就</a>
+                <a href="#" class="hover:text-accent transition-colors duration-300" id="nav-stories">象棋故事</a>
+            </div>
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-white focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-primary pb-4">
+            <div class="container mx-auto px-4 flex flex-col space-y-3">
+                <a href="#" class="block hover:text-accent transition-colors duration-300 py-2 border-b border-red-700" id="mobile-nav-home">首页</a>
+                <a href="#" class="block hover:text-accent transition-colors duration-300 py-2 border-b border-red-700" id="mobile-nav-tutorial">开始学习</a>
+                <a href="#" class="block hover:text-accent transition-colors duration-300 py-2 border-b border-red-700" id="mobile-nav-achievements">成就</a>
+                <a href="#" class="block hover:text-accent transition-colors duration-300 py-2" id="mobile-nav-stories">象棋故事</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 首页内容 -->
+        <section id="home-section" class="block">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="md:w-1/2">
+                    <h1 class="text-4xl md:text-5xl font-bold text-primary mb-6 text-shadow">
+                        探索中国象棋的<br><span class="text-accent">奇妙世界</span>
+                    </h1>
+                    <p class="text-lg mb-8 text-gray-700">
+                        通过我们的交互式教程，从基础规则到高级策略，一步步成为象棋大师！
+                        适合7-15岁青少年和初学者，让学习象棋变得有趣而简单。
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button id="start-learning-btn" class="bg-primary hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center">
+                            <i class="fa fa-play-circle mr-2"></i> 开始学习
+                        </button>
+                        <button id="about-btn" class="bg-white hover:bg-gray-100 text-primary font-bold py-3 px-6 rounded-lg shadow-lg border border-primary transition-all duration-300 transform hover:scale-105 flex items-center justify-center">
+                            <i class="fa fa-info-circle mr-2"></i> 了解更多
+                        </button>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <div class="relative w-full max-w-md">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/f9bd0e738acd3c56756f0d325f9c557b~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763105891&x-signature=d5q1Zuz6YlKwLle%2BZ4ekwI2Exeg%3D" alt="卡通象棋" class="w-full rounded-lg shadow-2xl animate-float">
+                        <div class="absolute -top-4 -right-4 bg-accent text-primary p-4 rounded-lg shadow-lg transform rotate-12">
+                            <span class="font-bold">10个等级</span>
+                            <p class="text-sm">从入门到大师</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 特色介绍 -->
+            <div class="mt-20">
+                <h2 class="text-3xl font-bold text-center text-primary mb-12">为什么选择我们的教程？</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- 特色1 -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 transition-transform duration-300 hover:scale-105 border-t-4 border-primary">
+                        <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mb-4 mx-auto">
+                            <i class="fa fa-graduation-cap text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-3">分级学习系统</h3>
+                        <p class="text-gray-600 text-center">
+                            10个难度等级，前5级专注规则教学，后5级专注策略训练，循序渐进，稳步提升。
+                        </p>
+                    </div>
+                    <!-- 特色2 -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 transition-transform duration-300 hover:scale-105 border-t-4 border-highlight">
+                        <div class="w-16 h-16 bg-highlight rounded-full flex items-center justify-center mb-4 mx-auto">
+                            <i class="fa fa-comments text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-3">卡通角色语音讲解</h3>
+                        <p class="text-gray-600 text-center">
+                            生动有趣的卡通角色陪伴学习，语音讲解规则和策略，让学习过程更加愉悦。
+                        </p>
+                    </div>
+                    <!-- 特色3 -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 transition-transform duration-300 hover:scale-105 border-t-4 border-accent">
+                        <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 mx-auto">
+                            <i class="fa fa-trophy text-primary text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-3">成就与故事解锁</h3>
+                        <p class="text-gray-600 text-center">
+                            完成关卡解锁象棋典故动画，获得成就证书，增强学习动力和成就感。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 角色介绍 -->
+            <div class="mt-20">
+                <h2 class="text-3xl font-bold text-center text-primary mb-12">认识你的导师</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <!-- 导师1 -->
+                    <div class="flex flex-col items-center">
+                        <div class="relative">
+                            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/4e97064d7f194ec6800fd5905ac6877e~tplv-a9rns2rl98-image.image?rcl=20250915153710648C24E3A6343222247E&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1760513915&x-signature=V%2BSmx7Bs0XvAps%2FCaPE2qoDaeks%3D" alt="象棋大师" class="w-48 h-48 object-cover rounded-full border-4 border-primary shadow-xl">
+                            <div class="absolute -bottom-2 -right-2 bg-accent text-primary text-xs font-bold px-3 py-1 rounded-full">
+                                规则大师
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold mt-4">象棋大师</h3>
+                        <p class="text-gray-600 text-center mt-2">
+                            负责教授基础规则和棋子走法，经验丰富，讲解清晰易懂。
+                        </p>
+                        <button class="mt-4 bg-primary hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors duration-300">
+                            听大师讲解
+                        </button>
+                    </div>
+                    <!-- 导师2 -->
+                    <div class="flex flex-col items-center">
+                        <div class="relative">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/5ba5481c96924df58686f81edd97181b~tplv-a9rns2rl98-image.image?rcl=20250915153710648C24E3A6343222247E&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1760513915&x-signature=ULs%2Fqb%2FwHBPzPsA%2B%2Bt05jPmxApc%3D" alt="象棋助手" class="w-48 h-48 object-cover rounded-full border-4 border-highlight shadow-xl">
+                            <div class="absolute -bottom-2 -right-2 bg-highlight text-white text-xs font-bold px-3 py-1 rounded-full">
+                                策略专家
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold mt-4">象棋助手</h3>
+                        <p class="text-gray-600 text-center mt-2">
+                            负责教授进阶策略和战术技巧，思维敏捷，善于启发思考。
+                        </p>
+                        <button class="mt-4 bg-highlight hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors duration-300">
+                            听助手讲解
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 教程页面 -->
+        <section id="tutorial-section" class="hidden">
+            <h1 class="text-3xl font-bold text-primary mb-8 text-center">象棋教程</h1>
+            
+            <!-- 难度等级选择 -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <h2 class="text-xl font-bold mb-4 text-center">选择难度等级</h2>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <!-- 等级1 -->
+                    <div class="level-card bg-primary text-white rounded-lg p-4 cursor-pointer hover:bg-red-700 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-primary flex items-center justify-center font-bold text-xl mb-2">1</div>
+                        <h3 class="font-bold">棋盘与棋子</h3>
+                        <p class="text-xs text-center mt-1">认识棋盘和棋子</p>
+                    </div>
+                    <!-- 等级2 -->
+                    <div class="level-card bg-gray-300 text-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-400 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-gray-700 flex items-center justify-center font-bold text-xl mb-2">2</div>
+                        <h3 class="font-bold">车与炮</h3>
+                        <p class="text-xs text-center mt-1">走法与吃子规则</p>
+                    </div>
+                    <!-- 等级3 -->
+                    <div class="level-card bg-gray-300 text-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-400 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-gray-700 flex items-center justify-center font-bold text-xl mb-2">3</div>
+                        <h3 class="font-bold">马与象</h3>
+                        <p class="text-xs text-center mt-1">走法与吃子规则</p>
+                    </div>
+                    <!-- 等级4 -->
+                    <div class="level-card bg-gray-300 text-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-400 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-gray-700 flex items-center justify-center font-bold text-xl mb-2">4</div>
+                        <h3 class="font-bold">士与将</h3>
+                        <p class="text-xs text-center mt-1">走法与吃子规则</p>
+                    </div>
+                    <!-- 等级5 -->
+                    <div class="level-card bg-gray-300 text-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-400 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-gray-700 flex items-center justify-center font-bold text-xl mb-2">5</div>
+                        <h3 class="font-bold">兵与卒</h3>
+                        <p class="text-xs text-center mt-1">走法与吃子规则</p>
+                    </div>
+                    <!-- 等级6 -->
+                    <div class="level-card bg-gray-300 text-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-400 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-gray-700 flex items-center justify-center font-bold text-xl mb-2">6</div>
+                        <h3 class="font-bold">基本杀法</h3>
+                        <p class="text-xs text-center mt-1">单车杀法</p>
+                    </div>
+                    <!-- 等级7 -->
+                    <div class="level-card bg-gray-300 text-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-400 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-gray-700 flex items-center justify-center font-bold text-xl mb-2">7</div>
+                        <h3 class="font-bold">开局策略</h3>
+                        <p class="text-xs text-center mt-1">常见开局方式</p>
+                    </div>
+                    <!-- 等级8 -->
+                    <div class="level-card bg-gray-300 text-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-400 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-gray-700 flex items-center justify-center font-bold text-xl mb-2">8</div>
+                        <h3 class="font-bold">中局战术</h3>
+                        <p class="text-xs text-center mt-1">攻防技巧</p>
+                    </div>
+                    <!-- 等级9 -->
+                    <div class="level-card bg-gray-300 text-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-400 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-gray-700 flex items-center justify-center font-bold text-xl mb-2">9</div>
+                        <h3 class="font-bold">残局技巧</h3>
+                        <p class="text-xs text-center mt-1">常见残局解法</p>
+                    </div>
+                    <!-- 等级10 -->
+                    <div class="level-card bg-gray-300 text-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-400 transition-colors duration-300 flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-white text-gray-700 flex items-center justify-center font-bold text-xl mb-2">10</div>
+                        <h3 class="font-bold">综合实战</h3>
+                        <p class="text-xs text-center mt-1">实战对抗</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 教程内容区 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- 左侧：棋盘区域 -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-lg p-4">
+                        <div class="aspect-square board-bg rounded-lg relative" id="chess-board">
+                            <!-- 棋盘将通过JavaScript动态生成 -->
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="text-center">
+                                    <p class="text-gray-500 mb-2">请选择一个难度等级开始学习</p>
+                                    <i class="fa fa-arrow-up text-gray-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-between">
+                            <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed" id="prev-btn" disabled>
+                                <i class="fa fa-arrow-left mr-1"></i> 上一步
+                            </button>
+                            <div class="flex space-x-2">
+                                <button class="bg-primary hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors duration-300" id="play-btn">
+                                    <i class="fa fa-play mr-1"></i> 演示
+                                </button>
+                                <button class="bg-highlight hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors duration-300" id="practice-btn">
+                                    <i class="fa fa-gamepad mr-1"></i> 练习
+                                </button>
+                            </div>
+                            <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed" id="next-btn" disabled>
+                                下一步 <i class="fa fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧：教学内容区 -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex items-center mb-4">
+                            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/4e97064d7f194ec6800fd5905ac6877e~tplv-a9rns2rl98-image.image?rcl=20250915153710648C24E3A6343222247E&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1760513915&x-signature=V%2BSmx7Bs0XvAps%2FCaPE2qoDaeks%3D" alt="象棋大师" class="w-16 h-16 rounded-full mr-4">
+                            <div>
+                                <h3 class="font-bold text-lg">象棋大师</h3>
+                                <p class="text-sm text-gray-500">等级1：棋盘与棋子</p>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-gray-200 pt-4">
+                            <h4 class="font-bold text-primary mb-2">棋盘介绍</h4>
+                            <p class="text-gray-700 mb-4">
+                                中国象棋棋盘由9条垂直线和10条水平线相交而成，共有90个交叉点。棋盘中间有一条未画直线的空白地带，称为"楚河汉界"，象征着历史上的楚汉相争。
+                            </p>
+                            
+                            <h4 class="font-bold text-primary mb-2">棋子种类</h4>
+                            <div class="grid grid-cols-2 gap-2 mb-4">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center mr-2">车</div>
+                                    <span>车 (2个)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center mr-2">马</div>
+                                    <span>马 (2个)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center mr-2">象</div>
+                                    <span>象 (2个)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center mr-2">士</div>
+                                    <span>士 (2个)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center mr-2">将</div>
+                                    <span>将 (1个)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center mr-2">炮</div>
+                                    <span>炮 (2个)</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center mr-2">兵</div>
+                                    <span>兵 (5个)</span>
+                                </div>
+                            </div>
+                            
+                            <button class="w-full bg-primary hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors duration-300 flex items-center justify-center" id="listen-explanation-btn">
+                                <i class="fa fa-volume-up mr-2"></i> 听讲解
+                            </button>
+                            
+                            <div class="mt-6">
+                                <h4 class="font-bold text-primary mb-2">小测验</h4>
+                                <p class="text-gray-700 mb-3">中国象棋棋盘上有多少个交叉点？</p>
+                                <div class="space-y-2">
+                                    <div class="flex items-center">
+                                        <input type="radio" id="quiz-answer-1" name="quiz-answer" class="mr-2">
+                                        <label for="quiz-answer-1">A. 80个</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="radio" id="quiz-answer-2" name="quiz-answer" class="mr-2">
+                                        <label for="quiz-answer-2">B. 90个</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="radio" id="quiz-answer-3" name="quiz-answer" class="mr-2">
+                                        <label for="quiz-answer-3">C. 100个</label>
+                                    </div>
+                                </div>
+                                <button class="w-full bg-highlight hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors duration-300 mt-4" id="check-answer-btn">
+                                    检查答案
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 成就页面 -->
+        <section id="achievements-section" class="hidden">
+            <h1 class="text-3xl font-bold text-primary mb-8 text-center">我的成就</h1>
+            
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold">学习进度</h2>
+                    <span class="bg-accent text-primary px-3 py-1 rounded-full font-bold">1/10 级</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+                    <div class="bg-primary h-4 rounded-full" style="width: 10%"></div>
+                </div>
+                <p class="text-sm text-gray-500">已完成：等级1 - 棋盘与棋子</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 成就1 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-primary">
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mr-4">
+                            <i class="fa fa-star text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">入门弟子</h3>
+                            <p class="text-sm text-gray-500">完成第一级教程</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">
+                        恭喜你完成了中国象棋的入门教程，掌握了棋盘和棋子的基本知识！
+                    </p>
+                    <button class="w-full bg-primary hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors duration-300" id="share-achievement-1-btn">
+                        <i class="fa fa-share-alt mr-2"></i> 分享成就
+                    </button>
+                </div>
+                
+                <!-- 成就2 (锁定) -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-gray-300 opacity-70">
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 bg-gray-300 rounded-full flex items-center justify-center mr-4">
+                            <i class="fa fa-lock text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">车炮大师</h3>
+                            <p class="text-sm text-gray-500">完成第二级教程</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">
+                        完成第二级教程，掌握车和炮的走法与吃子规则。
+                    </p>
+                    <button class="w-full bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors duration-300" disabled>
+                        <i class="fa fa-lock mr-2"></i> 未解锁
+                    </button>
+                </div>
+                
+                <!-- 成就3 (锁定) -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-gray-300 opacity-70">
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 bg-gray-300 rounded-full flex items-center justify-center mr-4">
+                            <i class="fa fa-lock text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">马象高手</h3>
+                            <p class="text-sm text-gray-500">完成第三级教程</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">
+                        完成第三级教程，掌握马和象的走法与吃子规则。
+                    </p>
+                    <button class="w-full bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors duration-300" disabled>
+                        <i class="fa fa-lock mr-2"></i> 未解锁
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 证书区域 -->
+            <div class="mt-12">
+                <h2 class="text-2xl font-bold text-center text-primary mb-8">我的证书</h2>
+                <div class="flex justify-center">
+                    <div class="relative w-full max-w-md">
+                        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/ec56729cdad24a989706d9eb93c6877a~tplv-a9rns2rl98-image.image?rcl=20250915153710648C24E3A6343222247E&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1760513913&x-signature=f3PtqmGTUOQtwedhFSSswfbFQJY%3D" alt="象棋成就证书" class="w-full rounded-lg shadow-2xl">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <button class="bg-primary hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-300 transform hover:scale-105">
+                                <i class="fa fa-download mr-2"></i> 下载证书
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 故事页面 -->
+        <section id="stories-section" class="hidden">
+            <h1 class="text-3xl font-bold text-primary mb-8 text-center">象棋故事</h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 故事1 (已解锁) -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/a8015a2e77734ff89e21b80c7b3c3f54~tplv-a9rns2rl98-image.image?rcl=20250915153710648C24E3A6343222247E&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1760513913&x-signature=ee86wy9UTle4R14ydg6wAGflDhc%3D" alt="楚河汉界" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold">楚河汉界的由来</h2>
+                            <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">已解锁</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            楚河汉界源于中国历史上的楚汉相争时期。公元前203年，刘邦和项羽约定以鸿沟为界，中分天下，以西为汉，以东为楚。这一历史事件后来被融入中国象棋中，成为棋盘中间的"楚河汉界"。
+                        </p>
+                        <button class="w-full bg-primary hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors duration-300" id="watch-story-1-btn">
+                            <i class="fa fa-play-circle mr-2"></i> 观看故事动画
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 故事2 (锁定) -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden opacity-70">
+                    <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                        <i class="fa fa-lock text-gray-400 text-5xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold">橘中秘的传说</h2>
+                            <span class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded">未解锁</span>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            《橘中秘》是中国象棋史上的经典棋谱，传说中有两位老人在橘子中对弈，后来将棋艺传授给了一位年轻人...
+                        </p>
+                        <button class="w-full bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-lg transition-colors duration-300" disabled>
+                            <i class="fa fa-lock mr-2"></i> 完成等级3解锁
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 故事动画模态框 -->
+            <div id="story-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+                    <div class="p-4 bg-primary text-white flex justify-between items-center">
+                        <h3 class="font-bold text-lg">楚河汉界的由来</h3>
+                        <button id="close-story-modal" class="text-white hover:text-accent">
+                            <i class="fa fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <div class="aspect-video bg-gray-100 rounded-lg flex items-center justify-center mb-4">
+                            <div class="text-center">
+                                <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/a8015a2e77734ff89e21b80c7b3c3f54~tplv-a9rns2rl98-image.image?rcl=20250915153710648C24E3A6343222247E&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1760513913&x-signature=ee86wy9UTle4R14ydg6wAGflDhc%3D" alt="楚河汉界动画" class="max-w-full max-h-full">
+                                <p class="mt-4 text-gray-500">动画播放区域</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-700">
+                            楚河汉界源于中国历史上的楚汉相争时期。公元前203年，刘邦和项羽约定以鸿沟为界，中分天下，以西为汉，以东为楚。这一历史事件后来被融入中国象棋中，成为棋盘中间的"楚河汉界"。
+                        </p>
+                        <div class="flex justify-center mt-6">
+                            <button class="bg-primary hover:bg-red-700 text-white py-2 px-6 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-share-alt mr-2"></i> 分享故事
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-primary text-white py-8 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/3da612b3291650016ec5c02cdcc025f5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1763105891&x-signature=pE2Lp%2BS74UGRc16HlAhFJnPXmLE%3D" alt="象棋图标" class="h-8 w-8 rounded-full">
+                        <span class="text-lg font-bold">中国象棋对战交互式教程</span>
+                    </div>
+                    <p class="text-sm mt-2 text-red-100">
+                        让学习象棋变得有趣而简单
+                    </p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="hover:text-accent transition-colors duration-300">
+                        <i class="fa fa-facebook-square text-2xl"></i>
+                    </a>
+                    <a href="#" class="hover:text-accent transition-colors duration-300">
+                        <i class="fa fa-twitter-square text-2xl"></i>
+                    </a>
+                    <a href="#" class="hover:text-accent transition-colors duration-300">
+                        <i class="fa fa-instagram text-2xl"></i>
+                    </a>
+                    <a href="#" class="hover:text-accent transition-colors duration-300">
+                        <i class="fa fa-youtube-square text-2xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-red-700 mt-6 pt-6 text-center text-sm text-red-100">
+                &copy; 2023 中国象棋对战交互式教程. 保留所有权利.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="assets/js/chess-game.js"></script>
+    <script src="assets/js/audio-manager.js"></script>
+    <script src="assets/js/achievement-system.js"></script>
+    <script src="assets/js/ai-player.js"></script>
+    <script src="assets/js/game-history.js"></script>
+    <script>
+        // 页面导航
+        document.addEventListener('DOMContentLoaded', function() {
+            // 移动端菜单切换
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            mobileMenuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 页面切换
+            const sections = {
+                'home': document.getElementById('home-section'),
+                'tutorial': document.getElementById('tutorial-section'),
+                'play': document.getElementById('play-section'),
+                'achievements': document.getElementById('achievements-section'),
+                'stories': document.getElementById('stories-section')
+            };
+            
+            function showSection(sectionId) {
+                // 隐藏所有部分
+                Object.values(sections).forEach(section => {
+                    section.classList.add('hidden');
+                });
+                
+                // 显示选定部分
+                sections[sectionId].classList.remove('hidden');
+                
+                // 关闭移动端菜单
+                mobileMenu.classList.add('hidden');
+            }
+            
+            // 导航点击事件
+            document.getElementById('nav-home').addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('home');
+            });
+            
+            document.getElementById('nav-tutorial').addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('tutorial');
+            });
+            
+            document.getElementById('nav-play').addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = 'play.html';
+            });
+            
+            document.getElementById('nav-achievements').addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('achievements');
+            });
+            
+            document.getElementById('nav-stories').addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('stories');
+            });
+            
+            // 移动端导航点击事件
+            document.getElementById('mobile-nav-home').addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('home');
+            });
+            
+            document.getElementById('mobile-nav-tutorial').addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('tutorial');
+            });
+            
+            document.getElementById('mobile-nav-play').addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = 'play.html';
+            });
+            
+            document.getElementById('mobile-nav-achievements').addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('achievements');
+            });
+            
+            document.getElementById('mobile-nav-stories').addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('stories');
+            });
+            
+            // 首页按钮点击事件
+            document.getElementById('start-learning-btn').addEventListener('click', function() {
+                showSection('tutorial');
+            });
+            
+            // 故事模态框
+            const storyModal = document.getElementById('story-modal');
+            const watchStory1Btn = document.getElementById('watch-story-1-btn');
+            const closeStoryModal = document.getElementById('close-story-modal');
+            
+            watchStory1Btn.addEventListener('click', function() {
+                storyModal.classList.remove('hidden');
+            });
+            
+            closeStoryModal.addEventListener('click', function() {
+                storyModal.classList.add('hidden');
+            });
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(e) {
+                if (e.target === storyModal) {
+                    storyModal.classList.add('hidden');
+                }
+            });
+            
+            // 等级卡片点击事件
+            const levelCards = document.querySelectorAll('.level-card');
+            levelCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // 重置所有卡片样式
+                    levelCards.forEach(c => {
+                        c.classList.remove('bg-primary', 'text-white');
+                        c.classList.add('bg-gray-300', 'text-gray-700');
+                    });
+                    
+                    // 设置当前卡片样式
+                    this.classList.remove('bg-gray-300', 'text-gray-700');
+                    this.classList.add('bg-primary', 'text-white');
+                    
+                    // 启用导航按钮
+                    document.getElementById('prev-btn').disabled = false;
+                    document.getElementById('next-btn').disabled = false;
+                });
+            });
+            
+            // 检查答案按钮点击事件
+            document.getElementById('check-answer-btn').addEventListener('click', function() {
+                const selectedAnswer = document.querySelector('input[name="quiz-answer"]:checked');
+                
+                if (!selectedAnswer) {
+                    alert('请选择一个答案');
+                    return;
+                }
+                
+                if (selectedAnswer.id === 'quiz-answer-2') {
+                    alert('回答正确！中国象棋棋盘上有90个交叉点。');
+                } else {
+                    alert('回答错误，请再试一次。');
+                }
+            });
+            
+            // 分享成就按钮点击事件
+            document.getElementById('share-achievement-1-btn').addEventListener('click', function() {
+                alert('成就分享功能即将上线，敬请期待！');
+            });
+            
+            // 听讲解按钮点击事件
+            document.getElementById('listen-explanation-btn').addEventListener('click', function() {
+                alert('语音讲解功能即将上线，敬请期待！');
+            });
+            
+            // 演示按钮点击事件
+            document.getElementById('play-btn').addEventListener('click', function() {
+                alert('棋子走法演示功能即将上线，敬请期待！');
+            });
+            
+            // 练习按钮点击事件
+            document.getElementById('practice-btn').addEventListener('click', function() {
+                alert('互动练习功能即将上线，敬请期待！');
+            });
+            
+            // 初始化棋盘由chess-game.js负责
+        });
+    </script>
+</body>
+</html>
